@@ -74,7 +74,67 @@ class HareketliOrtalama(Strateji):
         return (kisa > uzun).astype("int8").rename("sinyal")   # NaN > x -> False -> 0
 
 
-STRATEJILER = {"al_tut": AlTut, "hareketli_ortalama": HareketliOrtalama}
+def rsi(kapanis, periyot=14):
+    """Wilder'in RSI'si (0-100). Son `periyot` gunde yukselislerin dususlere orani.
+    Hic dusus yoksa 100, hic yukselis yoksa 0."""
+    fark = kapanis.diff()
+    kazanc = fark.clip(lower=0).ewm(alpha=1 / periyot, adjust=False, min_periods=periyot).mean()
+    kayip = (-fark.clip(upper=0)).ewm(alpha=1 / periyot, adjust=False, min_periods=periyot).mean()
+    deger = 100 - 100 / (1 + kazanc / kayip)
+    deger = deger.where(kayip > 0, 100.0)                     # hic dusus yok
+    deger = deger.where(~((kazanc == 0) & (kayip == 0)), 50.0)  # fiyat hic oynamamis
+    return deger.where(kazanc.notna()).rename("rsi")
+
+
+class RSI(Strateji):
+    """Ortalamaya donus: RSI `alt`in altina dusunce al (asiri satilmis), `ust`un
+    ustune cikinca sat (asiri alinmis). Arada pozisyon korunur.
+
+    Hareketli ortalamanin tersi bir varsayima dayanir: dusen hissenin toparlanacagini
+    bekler. Guclu dusus trendinde erken alip uzun sure zararda kalabilir.
+    """
+
+    def __init__(self, periyot=14, alt=30, ust=70):
+        _pozitif_tam_sayi(periyot, "periyot")
+        if not 0 < alt < ust < 100:
+            raise ValueError(f"0 < alt < ust < 100 olmali, verilen: alt={alt}, ust={ust}")
+        super().__init__("rsi", "RSI < alt ise al, RSI > ust ise sat",
+                         {"periyot": periyot, "alt": alt, "ust": ust})
+
+    def sinyal(self, df):
+        _kontrol(df)
+        p = self.parametreler
+        r = rsi(df["kapanis"], p["periyot"])
+        durum = pd.Series(float("nan"), index=df.index)
+        durum[r < p["alt"]] = 1
+        durum[r > p["ust"]] = 0
+        # Arada son karar korunur: ffill sadece gecmise bakar, lookahead degildir.
+        return durum.ffill().fillna(0).astype("int8").rename("sinyal")
+
+
+class Momentum(Strateji):
+    """Son `pencere` gundeki getiri `esik`in ustundeyse hissede. 126 islem gunu ~6 ay.
+
+    Trend takibi: yukselenin yukselmeye devam edecegini varsayar. Ani donuslerde
+    gec cikar.
+    """
+
+    def __init__(self, pencere=126, esik=0.0):
+        _pozitif_tam_sayi(pencere, "pencere")
+        if not -1 < esik < 10:
+            raise ValueError(f"esik -1 ile 10 arasinda olmali, verilen: {esik}")
+        super().__init__("momentum", "Son N gun getirisi > esik ise hissede",
+                         {"pencere": pencere, "esik": esik})
+
+    def sinyal(self, df):
+        _kontrol(df)
+        p = self.parametreler
+        getiri = df["kapanis"] / df["kapanis"].shift(p["pencere"]) - 1
+        return (getiri > p["esik"]).astype("int8").rename("sinyal")   # NaN > x -> 0
+
+
+STRATEJILER = {"al_tut": AlTut, "hareketli_ortalama": HareketliOrtalama, "rsi": RSI,
+               "momentum": Momentum}
 
 
 def olustur(ad, **parametreler):
@@ -95,6 +155,6 @@ if __name__ == "__main__":
 
     sembol = sys.argv[1] if len(sys.argv) > 1 else "THYAO.IS"
     df, _ = yukle(sembol, "2018-01-01", "2025-12-31")
-    for s in (AlTut(), HareketliOrtalama(20, 50), HareketliOrtalama(50, 200)):
+    for s in (AlTut(), HareketliOrtalama(20, 50), HareketliOrtalama(50, 200), RSI(), Momentum()):
         sin = s.sinyal(df)
         print(f"{str(s):<36} hissede gecen gun: %{100 * sin.mean():.0f}   islem: {islem_sayisi(sin)}")

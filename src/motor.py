@@ -137,7 +137,7 @@ def backtest(df, strateji, sermaye=VARSAYILAN_SERMAYE, maliyet=VARSAYILAN_MALIYE
 if __name__ == "__main__":
     import sys
 
-    from src.strateji import AlTut, HareketliOrtalama
+    from src.strateji import RSI, AlTut, HareketliOrtalama, Momentum
     from src.veri import yukle
 
     sembol = sys.argv[1] if len(sys.argv) > 1 else "THYAO.IS"
@@ -147,7 +147,7 @@ if __name__ == "__main__":
     print(f"Maliyet: komisyon on binde {m.komisyon * 1e4:g} + BSMV %{m.bsmv * 100:g} + kayma on binde "
           f"{m.kayma * 1e4:g} = islem basi %{m.islem_basi * 100:.3f}\n")
     print(f"{'Strateji':<38}{'Maliyetsiz':>11}{'Maliyetli':>11}{'Odenen TL':>11}{'Islem':>7}{'Kazanan':>9}")
-    for s in (AlTut(), HareketliOrtalama(20, 50), HareketliOrtalama(50, 200)):
+    for s in (AlTut(), HareketliOrtalama(20, 50), HareketliOrtalama(50, 200), RSI(), Momentum()):
         ham = backtest(df, s, maliyet=MALIYETSIZ)
         r = backtest(df, s)
         kazanan = f"%{100 * (r.islemler['getiri'] > 0).mean():.0f}" if r.islem_sayisi else "-"

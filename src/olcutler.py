@@ -98,12 +98,12 @@ if __name__ == "__main__":
     import sys
 
     from src.motor import backtest
-    from src.strateji import AlTut, HareketliOrtalama
+    from src.strateji import RSI, AlTut, HareketliOrtalama, Momentum
     from src.veri import yukle
 
     sembol = sys.argv[1] if len(sys.argv) > 1 else "THYAO.IS"
     df, _ = yukle(sembol, "2018-01-01", "2025-12-31")
-    sonuclar = [ozet(backtest(df, s)) for s in (AlTut(), HareketliOrtalama(20, 50), HareketliOrtalama(50, 200))]
+    sonuclar = [ozet(backtest(df, s)) for s in (AlTut(), HareketliOrtalama(20, 50), HareketliOrtalama(50, 200), RSI(), Momentum())]
     print(f"{sembol}, {df.index[0].date()} - {df.index[-1].date()}, maliyetli, risksiz faiz 0 (nominal TL)\n")
     print(tablo(sonuclar))
     for o in sonuclar:

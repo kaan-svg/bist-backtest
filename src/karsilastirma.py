@@ -19,7 +19,7 @@ import pandas as pd
 
 from src.motor import backtest
 from src.olcutler import maksimum_dusus, ozet, tablo, yillik_getiri
-from src.strateji import AlTut, HareketliOrtalama
+from src.strateji import RSI, AlTut, HareketliOrtalama, Momentum
 
 ENDEKS = "XU100.IS"
 OLCEK_ESIGI = 20   # bir gunde 20 kattan fazla degisim gercek fiyat hareketi olamaz
@@ -125,7 +125,7 @@ if __name__ == "__main__":
     for u in olcek:
         print("uyari:", u)
 
-    stratejiler = [AlTut(), HareketliOrtalama(20, 50), HareketliOrtalama(50, 200)]
+    stratejiler = [AlTut(), HareketliOrtalama(20, 50), HareketliOrtalama(50, 200), RSI(), Momentum()]
     ozetler, faiz_yillik = karsilastir(df, endeks, stratejiler, faiz=a.faiz)
     print(f"\n{a.sembol} ve {ENDEKS}, {df.index[0].date()} - {df.index[-1].date()}, maliyetli\n")
     print(tablo(ozetler))
