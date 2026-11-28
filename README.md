@@ -41,7 +41,9 @@ karsilastirma.py comparison with BIST 100 buy-and-hold and a deposit rate
 | Strategy | Rule |
 |---|---|
 | `al_tut` | Buy on the first day, hold to the end. The baseline every strategy must beat. |
-| `hareketli_ortalama(kisa, uzun)` | Hold the stock while the short moving average is above the long one. |
+| `hareketli_ortalama(kisa, uzun)` | Trend following: hold while the short moving average is above the long one. |
+| `rsi(periyot, alt, ust)` | Mean reversion: buy when RSI falls below `alt` (oversold), sell when it rises above `ust`. |
+| `momentum(pencere, esik)` | Trend following: hold while the return over the last `pencere` days is above `esik`. |
 
 **Costs** are applied on every buy and every sell: commission (default 0.15%, a mid-range retail
 rate), BSMV tax (5% of commission) and slippage (0.05%, an assumption). About 0.21% per trade in total;
@@ -83,7 +85,7 @@ _To be added from a run on real data._
 - [x] Strategy interface with automatic lookahead tests
 - [x] Engine: next-day-open execution, costs
 - [x] Metrics and comparison with BIST 100 and a deposit rate
-- [ ] RSI and momentum strategies
+- [x] RSI and momentum strategies
 - [ ] Parameter search
 - [ ] Overfitting check: train/test split, walk-forward
 - [ ] Multiple stocks and a portfolio
