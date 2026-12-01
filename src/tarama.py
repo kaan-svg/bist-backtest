@@ -66,6 +66,15 @@ def tara(df, stratejiler, baslangic=None, bitis=None, **backtest_kw):
     return pd.DataFrame(satirlar)
 
 
+def spearman_korelasyon(a, b):
+    """Siralamalar arasindaki Pearson korelasyonu. pandas'in method="spearman" secenegi
+    scipy gerektiriyor; bu tanim ayni sonucu scipy olmadan verir (esitlikte ortalama sira)."""
+    ra, rb = a.rank(), b.rank()
+    if ra.std() == 0 or rb.std() == 0:
+        return None
+    return float(ra.corr(rb))
+
+
 def _puan(deger):
     return -math.inf if deger is None or (isinstance(deger, float) and math.isnan(deger)) else deger
 
@@ -96,7 +105,7 @@ def egitim_test(df, stratejiler, bolme, olcut="sharpe", **backtest_kw):
     tablo = tablo.sort_values("egitim_sirasi").reset_index(drop=True)
     secilen = tablo.iloc[0]
     sonlu = e_puan.replace(-math.inf, float("nan")).notna() & t_puan.replace(-math.inf, float("nan")).notna()
-    spearman = float(e_puan[sonlu].corr(t_puan[sonlu], method="spearman")) if sonlu.sum() > 2 else None
+    spearman = spearman_korelasyon(e_puan[sonlu], t_puan[sonlu]) if sonlu.sum() > 2 else None
     return {"tablo": tablo, "secilen": secilen["strateji"], "spearman": spearman,
             "secilenin_test_sirasi": int(secilen["test_sirasi"]), "aday": len(tablo), "olcut": olcut}
 

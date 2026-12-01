@@ -5,7 +5,7 @@ import pytest
 from src.motor import MALIYETSIZ, backtest
 from src.olcutler import ozet
 from src.strateji import AlTut, HareketliOrtalama, Momentum
-from src.tarama import IZGARALAR, dilim_olcutleri, egitim_test, izgara, ozet_metni, tara
+from src.tarama import IZGARALAR, dilim_olcutleri, egitim_test, izgara, ozet_metni, spearman_korelasyon, tara
 
 
 def rastgele_veri(gun=800, tohum=0):
@@ -86,3 +86,11 @@ def test_rastgele_veride_egitim_testi_ongormez():
 def test_gecersiz_olcut():
     with pytest.raises(ValueError, match="olcut"):
         egitim_test(rastgele_veri(), [AlTut()], "2020-06-01", olcut="kar")
+
+
+def test_spearman_elle():
+    a = pd.Series([1.0, 2.0, 3.0, 4.0])
+    assert spearman_korelasyon(a, a * 10) == pytest.approx(1.0)        # ayni siralama
+    assert spearman_korelasyon(a, -a) == pytest.approx(-1.0)           # ters siralama
+    assert spearman_korelasyon(a, pd.Series([1.0, 100.0, 2.0, 3.0])) == pytest.approx(0.4)
+    assert spearman_korelasyon(a, pd.Series([5.0] * 4)) is None        # sabit seri
