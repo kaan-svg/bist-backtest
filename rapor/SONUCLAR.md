@@ -1,6 +1,6 @@
 # Backtest results
 
-Generated 2026-11-30 18:36 UTC by `python -m src.rapor`. Period 2018-01-01 - 2025-12-31. Costs included (commission 0.15% + BSMV + slippage 0.05% per trade).
+Generated 2026-12-01 19:04 UTC by `python -m src.rapor`. Period 2018-01-01 - 2025-12-31. Costs included (commission 0.15% + BSMV + slippage 0.05% per trade).
 Benchmark: BIST 100 buy-and-hold; no deposit rate given.
 
 > For research only, not investment advice.
@@ -32,3 +32,48 @@ BIST 100 al-tut                          +32.6%         +0.0%           -   1.00
 Data notes:
 
 - 22 tatil dolgusu gun silindi (hacim 0, fiyat sabit)
+
+### Parameter search: train 2018-01-02 - 2022-12-30, test 2023-01-01 - 2025-12-30
+
+The best parameters are chosen on the train period only, then measured on the test period.
+
+```
+Referans al_tut           Sharpe egitim 1.22, test 0.76
+Referans BIST 100 al-tut  Sharpe egitim 1.37, test 0.97
+
+== HareketliOrtalama ==
+21 aday, olcut: sharpe
+Strateji                                  Egitim    Test  E.sira  T.sira
+hareketli_ortalama(kisa=5, uzun=200)        1.47    0.60       1      11
+hareketli_ortalama(kisa=5, uzun=50)         1.43    0.61       2      10
+hareketli_ortalama(kisa=10, uzun=200)       1.39    0.64       3       6
+hareketli_ortalama(kisa=10, uzun=100)       1.38    0.39       4      15
+hareketli_ortalama(kisa=50, uzun=200)       1.36    0.40       5      14
+
+Egitimde en iyi: hareketli_ortalama(kisa=5, uzun=200) -> testte 11. sirada (21 aday icinde)
+Egitim/test siralama uyumu (Spearman): +0.11  (1 = siralama aynen korundu, 0 = iliski yok)
+
+== RSI ==
+48 aday, olcut: sharpe
+Strateji                                  Egitim    Test  E.sira  T.sira
+rsi(periyot=14, alt=25, ust=80)             1.15       -       1      29
+rsi(periyot=14, alt=25, ust=75)             1.13       -       2      29
+rsi(periyot=21, alt=25, ust=70)             1.09       -       3      29
+rsi(periyot=14, alt=20, ust=80)             1.09       -       4      29
+rsi(periyot=14, alt=20, ust=75)             1.06       -       5      29
+
+Egitimde en iyi: rsi(periyot=14, alt=25, ust=80) -> testte 29. sirada (48 aday icinde)
+Egitim/test siralama uyumu (Spearman): -0.36  (1 = siralama aynen korundu, 0 = iliski yok)
+
+== Momentum ==
+12 aday, olcut: sharpe
+Strateji                                  Egitim    Test  E.sira  T.sira
+momentum(pencere=252, esik=0.05)            1.72    0.74       1       3
+momentum(pencere=252, esik=0.1)             1.70    0.62       2       4
+momentum(pencere=252, esik=0.0)             1.63    0.78       3       2
+momentum(pencere=126, esik=0.05)            1.39    0.38       4       7
+momentum(pencere=126, esik=0.0)             1.39    0.37       5       8
+
+Egitimde en iyi: momentum(pencere=252, esik=0.05) -> testte 3. sirada (12 aday icinde)
+Egitim/test siralama uyumu (Spearman): +0.14  (1 = siralama aynen korundu, 0 = iliski yok)
+```
