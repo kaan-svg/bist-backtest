@@ -36,6 +36,8 @@ strateji.py      strategies: price data -> daily target position (0 = cash, 1 = 
 motor.py         signals -> trades at next day's open -> daily returns, costs, equity curve
 olcutler.py      annual return, volatility, Sharpe, max drawdown, trade statistics
 karsilastirma.py comparison with BIST 100 buy-and-hold and a deposit rate
+tarama.py        parameter search, train/test split (overfitting check)
+rapor.py         markdown report, run by GitHub Actions
 ```
 
 | Strategy | Rule |
@@ -113,7 +115,8 @@ Locally: `python -m src.rapor --faiz 0.30`.
 - [x] Engine: next-day-open execution, costs
 - [x] Metrics and comparison with BIST 100 and a deposit rate
 - [x] RSI and momentum strategies
-- [ ] Parameter search
-- [ ] Overfitting check: train/test split, walk-forward
+- [x] Parameter search
+- [x] Overfitting check: train/test split
+- [ ] Walk-forward (rolling train/test windows)
 - [ ] Multiple stocks and a portfolio
 - [ ] Charts: equity curve, drawdown
