@@ -80,6 +80,11 @@ Each of these would have made the results look better than they are. Each is cov
    about 16× in the period, which makes buy-and-hold hard to beat by construction. A fair test needs many
    stocks chosen before looking at their returns (planned).
 
+8. **Optimising on the same data you report.** With 81 parameter sets tried, the best one looked better
+   than the index on 2018–2022 and worse on 2023–2025. Every parameter choice here is made on a train
+   period and reported on a test period it has not seen; a test checks that changing test-period prices
+   never changes the choice.
+
 ## Results
 
 <!-- RESULTS -->
@@ -107,6 +112,29 @@ Locally: `python -m src.rapor --faiz 0.30`.
 - **Momentum won only 26% of its 39 trades**, the usual pattern of trend following: many small losses,
   a few large gains.
 - These are **nominal TL** returns over one stock and one period; see pitfalls 6 and 7.
+
+### Parameter search: the best in the past was not the best afterwards
+
+81 parameter sets were tried (`python -m src.tarama`). The best one per family was chosen on
+2018–2022 only and then measured on 2023–2025, which it had never seen.
+
+| | Sharpe, train 2018–22 | Sharpe, test 2023–25 |
+|---|---|---|
+| **BIST 100 buy-and-hold** | 1.37 | **0.97** |
+| THYAO buy-and-hold | 1.22 | 0.76 |
+| Best moving average (5/200) | **1.47** | 0.60 — 11th of 21 |
+| Best momentum (252 days, 5%) | **1.72** | 0.74 — 3rd of 12 |
+| Best RSI (14, 25/80) | 1.15 | no trade at all in 3 years |
+
+- **On the train period, optimised strategies "beat the index"** (1.47 and 1.72 vs 1.37). Stopping here
+  would give the usual backtest headline.
+- **On the test period, none did** (0.60 and 0.74 vs 0.97).
+- **Train rank barely predicts test rank:** Spearman +0.11 for moving averages, +0.14 for momentum,
+  −0.36 for RSI. Choosing the "best" parameters mostly chose noise.
+- **Momentum was the most stable**: 12-month windows ranked at the top in both periods, which matches
+  the known 12-month momentum effect in the literature, but still trailed the index out of sample.
+- **The best RSI settings never traded in 2023–2025**: RSI never fell below 25, so they stayed in cash
+  for three years. The report shows these as "no trade" instead of ranking them last.
 
 ## Roadmap
 

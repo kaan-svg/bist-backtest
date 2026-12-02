@@ -94,3 +94,25 @@ def test_spearman_elle():
     assert spearman_korelasyon(a, -a) == pytest.approx(-1.0)           # ters siralama
     assert spearman_korelasyon(a, pd.Series([1.0, 100.0, 2.0, 3.0])) == pytest.approx(0.4)
     assert spearman_korelasyon(a, pd.Series([5.0] * 4)) is None        # sabit seri
+
+
+def test_testte_islem_yapmayan_aday_gosterimi():
+    """Gercek THYAO raporunda gorulen durum: egitimin en iyisi testte hic islem acmiyor."""
+    from src.strateji import Strateji
+
+    class SadeceEgitimde(Strateji):
+        def __init__(self, gun):
+            super().__init__("egitimde", "test", {"gun": gun})
+
+        def sinyal(self, df):
+            s = pd.Series(0, index=df.index, dtype="int8")
+            s.iloc[10:self.parametreler["gun"]] = 1
+            return s
+
+    df = rastgele_veri()
+    sonuc = egitim_test(df, [SadeceEgitimde(300), HareketliOrtalama(10, 30), HareketliOrtalama(20, 50)],
+                        "2020-06-01")
+    metin = ozet_metni(sonuc)
+    if sonuc["secilen"] == "egitimde(gun=300)":
+        assert "HIC ISLEM YAPMADI" in metin
+    assert "islem yok" in metin and "Testte hic islem yapmayan aday: 1/3" in metin

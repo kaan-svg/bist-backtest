@@ -111,21 +111,34 @@ def egitim_test(df, stratejiler, bolme, olcut="sharpe", **backtest_kw):
 
 
 def ozet_metni(sonuc, ilk=5):
-    """egitim_test sonucunu okunur metne cevirir."""
+    """egitim_test sonucunu okunur metne cevirir. Test doneminde hic islem yapmayan
+    adaylar sira yerine "islem yok" olarak gosterilir: olcutleri hesaplanamaz, sona
+    yigilmalari "kotu sonuc" gibi okunmamali."""
     t = sonuc["tablo"]
     o = sonuc["olcut"]
+
     def f(x):
         return "-" if x is None or (isinstance(x, float) and math.isnan(x)) else (
             f"{x:+.0%}" if o == "yillik_getiri" else f"{x:.2f}")
+
+    islemsiz = t["test_piyasada"] == 0
     s = [f"{sonuc['aday']} aday, olcut: {o}",
-         f"{'Strateji':<40}{'Egitim':>8}{'Test':>8}{'E.sira':>8}{'T.sira':>8}"]
-    for _, r in t.head(ilk).iterrows():
+         f"{'Strateji':<40}{'Egitim':>8}{'Test':>8}{'E.sira':>8}{'T.sira':>10}"]
+    for i, r in t.head(ilk).iterrows():
+        sira = "islem yok" if islemsiz.loc[i] else str(r["test_sirasi"])
         s.append(f"{r['strateji'][:39]:<40}{f(r[f'egitim_{o}']):>8}{f(r[f'test_{o}']):>8}"
-                 f"{r['egitim_sirasi']:>8}{r['test_sirasi']:>8}")
+                 f"{r['egitim_sirasi']:>8}{sira:>10}")
     sp = "-" if sonuc["spearman"] is None else f"{sonuc['spearman']:+.2f}"
-    s += ["", f"Egitimde en iyi: {sonuc['secilen']} -> testte {sonuc['secilenin_test_sirasi']}. sirada "
-              f"({sonuc['aday']} aday icinde)",
-          f"Egitim/test siralama uyumu (Spearman): {sp}  (1 = siralama aynen korundu, 0 = iliski yok)"]
+    if islemsiz.iloc[0]:
+        secim = f"Egitimde en iyi: {sonuc['secilen']} -> testte HIC ISLEM YAPMADI (donem boyunca nakitte)"
+    else:
+        secim = (f"Egitimde en iyi: {sonuc['secilen']} -> testte {sonuc['secilenin_test_sirasi']}. sirada "
+                 f"({sonuc['aday']} aday icinde)")
+    s += ["", secim]
+    if islemsiz.any():
+        s.append(f"Testte hic islem yapmayan aday: {int(islemsiz.sum())}/{sonuc['aday']} "
+                 "(Spearman sadece islem yapanlar uzerinden)")
+    s.append(f"Egitim/test siralama uyumu (Spearman): {sp}  (1 = siralama aynen korundu, 0 = iliski yok)")
     return "\n".join(s)
 
 
