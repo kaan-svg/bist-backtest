@@ -50,6 +50,33 @@ def tarama_bolumu(df, endeks, bolme=BOLME):
     return s + ["```", ""]
 
 
+def evren_bolumu(endeks, yukleyici, baslangic, bitis, n=20):
+    """Aday listesinden 2017 likiditesine gore secilen hisselerde tum stratejiler."""
+    from src.evren import adaylari_oku, coklu_backtest, likidite_sec, toplu_metin, toplu_ozet
+    veriler, eksik = {}, []
+    for sembol in adaylari_oku():
+        try:
+            veriler[sembol] = yukleyici(sembol, "2017-01-01", bitis)[0]
+        except ValueError:
+            eksik.append(sembol)
+    secilen, _ = likidite_sec(veriler, baslangic, n)
+    if not secilen:
+        return ["## Multiple stocks", "", f"Skipped: no candidate has data before {baslangic} "
+                "to choose by liquidity.", ""]
+    tablo, endeks_yillik = coklu_backtest({s: veriler[s] for s in secilen}, endeks, stratejiler(), baslangic)
+    s = [f"## {len(secilen)} stocks", "",
+         f"Chosen by a rule fixed before looking at returns: the {n} most liquid names from "
+         "`data/adaylar.csv` by average daily traded value in 2017. Known bias: every candidate still "
+         "trades today (survivorship).", "",
+         "Stocks: " + ", ".join(x.replace(".IS", "") for x in secilen), ""]
+    if eksik:
+        s += ["No data: " + ", ".join(eksik), ""]
+    s += ["```", toplu_metin(toplu_ozet(tablo), endeks_yillik), "```", "",
+          "`>Endeks`: number of stocks where the strategy's annual return beat BIST 100 buy-and-hold. "
+          "`>Al-tut`: number where it beat simply holding that same stock.", ""]
+    return s
+
+
 def rapor(semboller=SEMBOLLER, baslangic=BASLANGIC, bitis=BITIS, faiz=None, yukleyici=yukle, simdi=None):
     simdi = simdi or datetime.now(timezone.utc)
     endeks, endeks_uyari = yukleyici(ENDEKS, baslangic, bitis)
@@ -70,6 +97,7 @@ def rapor(semboller=SEMBOLLER, baslangic=BASLANGIC, bitis=BITIS, faiz=None, yukl
         if uyarilar:
             s += ["Data notes:", ""] + [f"- {u}" for u in uyarilar] + [""]
         s += tarama_bolumu(df, endeks)
+    s += evren_bolumu(endeks, yukleyici, baslangic, bitis)
     notlar = endeks_uyari + olcek_uyari
     if notlar:
         s += [f"## {ENDEKS} data notes", ""] + [f"- {u}" for u in notlar] + [""]

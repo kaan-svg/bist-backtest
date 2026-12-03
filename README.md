@@ -37,6 +37,7 @@ motor.py         signals -> trades at next day's open -> daily returns, costs, e
 olcutler.py      annual return, volatility, Sharpe, max drawdown, trade statistics
 karsilastirma.py comparison with BIST 100 buy-and-hold and a deposit rate
 tarama.py        parameter search, train/test split (overfitting check)
+evren.py         many stocks: liquidity-based selection, results across stocks
 rapor.py         markdown report, run by GitHub Actions
 ```
 
@@ -78,7 +79,9 @@ Each of these would have made the results look better than they are. Each is cov
 
 7. **Choosing the stock after seeing its chart.** THYAO was picked because it is well known, and it rose
    about 16× in the period, which makes buy-and-hold hard to beat by construction. A fair test needs many
-   stocks chosen before looking at their returns (planned).
+   stocks chosen before looking at their returns: `evren.py` takes the 20 most liquid names from
+   `data/adaylar.csv` by 2017 trading value only. That list still has survivorship bias: every candidate
+   is still listed today.
 
 8. **Optimising on the same data you report.** With 81 parameter sets tried, the best one looked better
    than the index on 2018–2022 and worse on 2023–2025. Every parameter choice here is made on a train
@@ -146,5 +149,6 @@ Locally: `python -m src.rapor --faiz 0.30`.
 - [x] Parameter search
 - [x] Overfitting check: train/test split
 - [ ] Walk-forward (rolling train/test windows)
-- [ ] Multiple stocks and a portfolio
+- [x] Multiple stocks (20 chosen by 2017 liquidity)
+- [ ] Portfolio (holding several stocks at once)
 - [ ] Charts: equity curve, drawdown

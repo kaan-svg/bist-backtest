@@ -1,6 +1,7 @@
 from datetime import datetime, timezone
 
 import numpy as np
+import pytest
 import pandas as pd
 
 from src.rapor import rapor
@@ -14,6 +15,12 @@ def sahte_yukle(sembol, bas, bit):
     df = pd.DataFrame({"acilis": k, "yuksek": k, "dusuk": k, "kapanis": k, "hacim": 1.0},
                       index=pd.bdate_range("2020-01-01", periods=1000))
     return df, ["3 tatil dolgusu gun silindi"]
+
+
+@pytest.fixture(autouse=True)
+def kucuk_aday_listesi(monkeypatch):
+    import src.evren
+    monkeypatch.setattr(src.evren, "adaylari_oku", lambda: ["AAA.IS", "BBB.IS", "THYAO.IS"])
 
 
 def test_rapor_icerigi():
@@ -44,3 +51,17 @@ def test_rapor_kisa_veride_tarama_atlanir():
         df, u = sahte_yukle(sembol, bas, bit)
         return df.iloc[:600], u
     assert "Skipped: not enough data" in rapor(["THYAO.IS"], yukleyici=kisa)
+
+
+def test_rapor_coklu_hisse_bolumu():
+    def uzun(sembol, bas, bit):
+        df, u = sahte_yukle(sembol, bas, bit)
+        df.index = pd.bdate_range("2017-01-02", periods=len(df))
+        df["hacim"] = float(len(sembol) + (sembol == "BBB.IS"))
+        return df, u
+    metin = rapor(["THYAO.IS"], yukleyici=uzun)
+    assert "## 3 stocks" in metin and "survivorship" in metin and ">Endeks" in metin
+
+
+def test_rapor_coklu_hisse_veri_yoksa_atlanir():
+    assert "Skipped: no candidate has data before" in rapor(["THYAO.IS"], yukleyici=sahte_yukle)
