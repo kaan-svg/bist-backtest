@@ -139,6 +139,29 @@ Locally: `python -m src.rapor --faiz 0.30`.
 - **The best RSI settings never traded in 2023–2025**: RSI never fell below 25, so they stayed in cash
   for three years. The report shows these as "no trade" instead of ranking them last.
 
+### Across 20 stocks: THYAO was not the exception
+
+The 20 most liquid candidates by 2017 trading value (THYAO, GARAN, HALKB, ASELS, AKBNK, KRDMD, PETKM,
+VAKBN, ISCTR, EKGYO, YKBNK, TCELL, EREGL, PGSUS, VESTL, TUPRS, KCHOL, SAHOL, ARCLK, BIMAS), 2018–2025,
+costs included. BIST 100 buy-and-hold: +32.5% a year, Sharpe 1.20, max drawdown −32%.
+
+| Strategy | Beat BIST 100 | Beat holding the same stock | Median annual | Median Sharpe | Median max drawdown |
+|---|---|---|---|---|---|
+| Buy-and-hold | 12 / 20 | — | +34.2% | 0.93 | −51% |
+| Moving average 20/50 | 5 / 20 | **2 / 20** | +22.1% | 0.76 | −43% |
+| Moving average 50/200 | 2 / 20 | **0 / 20** | +19.5% | 0.68 | −57% |
+| Momentum (6 months) | 3 / 20 | **1 / 20** | +21.2% | 0.72 | −51% |
+| RSI 14 (30/70) | 0 / 20 | **1 / 20** | +12.1% | 0.69 | −40% |
+
+- **The strategies beat simply holding the same stock in 4 of 80 cases.** No family did consistently better.
+- **They did not reliably cut drawdowns either**: the 50/200 crossover had a deeper median drawdown than
+  buy-and-hold.
+- **Holding one stock beat the index in 12 of 20 cases, but with more risk**: lower median Sharpe and a
+  much deeper median drawdown than the index.
+- **Two candidates had no data** (KOZAL, SODA), likely because of a merger or ticker change. Companies
+  that leave the exchange drop out of the analysis on their own, which is exactly the survivorship
+  bias described in pitfall 7.
+
 ## Roadmap
 
 - [x] Data layer: download, cache, cleaning (holiday rows)
