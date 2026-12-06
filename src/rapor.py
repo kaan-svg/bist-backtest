@@ -50,7 +50,7 @@ def tarama_bolumu(df, endeks, bolme=BOLME):
     return s + ["```", ""]
 
 
-def evren_bolumu(endeks, yukleyici, baslangic, bitis, n=20):
+def evren_bolumu(endeks, yukleyici, baslangic, bitis, n=20, grafik_klasoru=None):
     """Aday listesinden 2017 likiditesine gore secilen hisselerde tum stratejiler."""
     from src.evren import adaylari_oku, coklu_backtest, likidite_sec, toplu_metin, toplu_ozet
     veriler, eksik = {}, []
@@ -71,13 +71,52 @@ def evren_bolumu(endeks, yukleyici, baslangic, bitis, n=20):
          "Stocks: " + ", ".join(x.replace(".IS", "") for x in secilen), ""]
     if eksik:
         s += ["No data: " + ", ".join(eksik), ""]
+    if grafik_klasoru is not None:
+        from src.grafik import fark_grafigi
+        kisa = {"hareketli_ortalama(kisa=20, uzun=50)": "Hareketli ort. 20/50",
+                "hareketli_ortalama(kisa=50, uzun=200)": "Hareketli ort. 50/200",
+                "momentum(pencere=126, esik=0.0)": "Momentum 6 ay", "rsi(periyot=14, alt=30, ust=70)": "RSI 14"}
+        farklar = {kisa.get(ad, ad): list(g["al_tuta_gore"]) for ad, g in tablo.groupby("strateji", sort=False)
+                   if ad != "al_tut"}
+        gecen = sum(sum(v > 0 for v in x) for x in farklar.values())
+        toplam = sum(len(x) for x in farklar.values())
+        fark_grafigi(farklar, Path(grafik_klasoru) / "hisseler.png",
+                     f"Stratejiler aynı hisseyi tutmayı {toplam} denemenin {gecen} tanesinde geçti",
+                     f"Her nokta bir hisse ({len(secilen)} hisse, {baslangic[:4]}-{bitis[:4]}): stratejinin yıllık "
+                     "getirisi eksi o hisseyi alıp tutmanın yıllık getirisi")
+        s += ["![Strategies vs holding the same stock](hisseler.png)", ""]
     s += ["```", toplu_metin(toplu_ozet(tablo), endeks_yillik), "```", "",
           "`>Endeks`: number of stocks where the strategy's annual return beat BIST 100 buy-and-hold. "
           "`>Al-tut`: number where it beat simply holding that same stock.", ""]
     return s
 
 
-def rapor(semboller=SEMBOLLER, baslangic=BASLANGIC, bitis=BITIS, faiz=None, yukleyici=yukle, simdi=None):
+def ilk_hisse_grafikleri(df, endeks, sembol, klasor):
+    """Ilk hisse icin sermaye egrisi ve dusus grafigi."""
+    from src.grafik import dusus_grafigi, sermaye_grafigi
+    from src.karsilastirma import hizala
+    from src.olcutler import dusus_serisi
+    from src.strateji import AlTut, HareketliOrtalama, Momentum
+    df, endeks = hizala(df, endeks)
+    ad = sembol.replace(".IS", "")
+    egriler = {}
+    for etiket, veri, strateji in ((f"{ad} al-tut", df, AlTut()), ("BIST 100 al-tut", endeks, AlTut()),
+                                   ("Hareketli ort. 50/200", df, HareketliOrtalama(50, 200)),
+                                   ("Momentum 6 ay", df, Momentum())):
+        r = backtest(veri, strateji)
+        egriler[etiket] = r.sermaye / r.baslangic_sermaye
+    sermaye_grafigi(egriler, Path(klasor) / "sermaye.png",
+                    f"{ad}: 1 TL'nin büyümesi, stratejiler ve al-tut",
+                    f"Logaritmik ölçek, maliyetler dahil, {df.index[0].year}-{df.index[-1].year}")
+    dusus_grafigi({f"{ad} al-tut": dusus_serisi(egriler[f"{ad} al-tut"]),
+                   "BIST 100 al-tut": dusus_serisi(egriler["BIST 100 al-tut"])},
+                  Path(klasor) / "dusus.png", f"Zirveden düşüş: {ad} ve BIST 100 al-tut",
+                  "Her gün, o güne kadarki en yüksek değerin ne kadar altında olunduğu")
+    return ["![Equity curves](sermaye.png)", "", "![Drawdowns](dusus.png)", ""]
+
+
+def rapor(semboller=SEMBOLLER, baslangic=BASLANGIC, bitis=BITIS, faiz=None, yukleyici=yukle, simdi=None,
+          grafik_klasoru=None):
     simdi = simdi or datetime.now(timezone.utc)
     endeks, endeks_uyari = yukleyici(ENDEKS, baslangic, bitis)
     endeks, olcek_uyari = olcek_duzelt(endeks)
@@ -92,12 +131,14 @@ def rapor(semboller=SEMBOLLER, baslangic=BASLANGIC, bitis=BITIS, faiz=None, yukl
         df, uyarilar = yukleyici(sembol, baslangic, bitis)
         ozetler, _ = karsilastir(df, endeks, stratejiler(), faiz=faiz)
         s += [f"## {sembol}", "",
-              f"{len(df)} trading days, {df.index[0].date()} - {df.index[-1].date()}.", "",
-              "```", tablo(ozetler), "", fark_tablosu(ozetler), "```", ""]
+              f"{len(df)} trading days, {df.index[0].date()} - {df.index[-1].date()}.", ""]
+        if grafik_klasoru is not None and sembol == semboller[0]:
+            s += ilk_hisse_grafikleri(df, endeks, sembol, grafik_klasoru)
+        s += ["```", tablo(ozetler), "", fark_tablosu(ozetler), "```", ""]
         if uyarilar:
             s += ["Data notes:", ""] + [f"- {u}" for u in uyarilar] + [""]
         s += tarama_bolumu(df, endeks)
-    s += evren_bolumu(endeks, yukleyici, baslangic, bitis)
+    s += evren_bolumu(endeks, yukleyici, baslangic, bitis, grafik_klasoru=grafik_klasoru)
     notlar = endeks_uyari + olcek_uyari
     if notlar:
         s += [f"## {ENDEKS} data notes", ""] + [f"- {u}" for u in notlar] + [""]
@@ -110,9 +151,10 @@ if __name__ == "__main__":
     ap.add_argument("--faiz", type=float, default=None)
     ap.add_argument("--cikti", help="markdown dosyasi; verilmezse ekrana yazar")
     a = ap.parse_args()
-    metin = rapor(a.semboller, faiz=a.faiz)
     if a.cikti:
         Path(a.cikti).parent.mkdir(parents=True, exist_ok=True)
+    metin = rapor(a.semboller, faiz=a.faiz, grafik_klasoru=Path(a.cikti).parent if a.cikti else None)
+    if a.cikti:
         Path(a.cikti).write_text(metin, encoding="utf-8")
         print(f"Yazildi: {a.cikti}")
     else:

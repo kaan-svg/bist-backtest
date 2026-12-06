@@ -65,3 +65,34 @@ def test_rapor_coklu_hisse_bolumu():
 
 def test_rapor_coklu_hisse_veri_yoksa_atlanir():
     assert "Skipped: no candidate has data before" in rapor(["THYAO.IS"], yukleyici=sahte_yukle)
+
+
+def test_rapor_grafikleri(tmp_path):
+    def uzun(sembol, bas, bit):
+        df, u = sahte_yukle(sembol, bas, bit)
+        df.index = pd.bdate_range("2017-01-02", periods=len(df))
+        df["hacim"] = float(len(sembol))
+        return df, u
+    metin = rapor(["THYAO.IS"], yukleyici=uzun, grafik_klasoru=tmp_path)
+    for ad in ("sermaye.png", "dusus.png", "hisseler.png"):
+        assert (tmp_path / ad).exists() and f"]({ad})" in metin
+
+
+def test_grafik_basliklari_veriden_gelir(tmp_path):
+    """Basliklar sabit bir sonuc iddia etmemeli: gecen sayisi veriden hesaplanir."""
+    import src.grafik
+    basliklar = []
+    gercek = src.grafik.fark_grafigi
+    src.grafik.fark_grafigi = lambda farklar, yol, baslik, alt: basliklar.append((baslik, farklar))
+    try:
+        def uzun(sembol, bas, bit):
+            df, u = sahte_yukle(sembol, bas, bit)
+            df.index = pd.bdate_range("2017-01-02", periods=len(df))
+            df["hacim"] = float(len(sembol))
+            return df, u
+        rapor(["THYAO.IS"], yukleyici=uzun, grafik_klasoru=tmp_path)
+    finally:
+        src.grafik.fark_grafigi = gercek
+    baslik, farklar = basliklar[0]
+    gecen = sum(sum(v > 0 for v in x) for x in farklar.values())
+    assert f"denemenin {gecen} tanesinde" in baslik

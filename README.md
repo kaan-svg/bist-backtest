@@ -13,6 +13,12 @@ where backtests usually go wrong.
 > Past performance does not predict future results, and backtests tend to overstate them
 > (see *Pitfalls found so far*).
 
+![Strategies vs holding the same stock across 20 stocks](rapor/hisseler.png)
+
+![THYAO equity curves](rapor/sermaye.png)
+
+Charts and all numbers are regenerated from the code by GitHub Actions (see *Results*).
+
 ## Usage
 
 ```bash
@@ -38,6 +44,7 @@ olcutler.py      annual return, volatility, Sharpe, max drawdown, trade statisti
 karsilastirma.py comparison with BIST 100 buy-and-hold and a deposit rate
 tarama.py        parameter search, train/test split (overfitting check)
 evren.py         many stocks: liquidity-based selection, results across stocks
+grafik.py        charts (equity curve, drawdown, strategies vs buy-and-hold)
 rapor.py         markdown report, run by GitHub Actions
 ```
 
@@ -174,4 +181,4 @@ costs included. BIST 100 buy-and-hold: +32.5% a year, Sharpe 1.20, max drawdown 
 - [ ] Walk-forward (rolling train/test windows)
 - [x] Multiple stocks (20 chosen by 2017 liquidity)
 - [ ] Portfolio (holding several stocks at once)
-- [ ] Charts: equity curve, drawdown
+- [x] Charts: equity curve, drawdown, results across stocks
