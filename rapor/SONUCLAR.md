@@ -1,6 +1,6 @@
 # Backtest results
 
-Generated 2026-12-04 12:58 UTC by `python -m src.rapor`. Period 2018-01-01 - 2025-12-31. Costs included (commission 0.15% + BSMV + slippage 0.05% per trade).
+Generated 2026-12-07 18:31 UTC by `python -m src.rapor`. Period 2018-01-01 - 2025-12-31. Costs included (commission 0.15% + BSMV + slippage 0.05% per trade).
 Benchmark: BIST 100 buy-and-hold; no deposit rate given.
 
 > For research only, not investment advice.
@@ -8,6 +8,10 @@ Benchmark: BIST 100 buy-and-hold; no deposit rate given.
 ## THYAO.IS
 
 2000 trading days, 2018-01-02 - 2025-12-30.
+
+![Equity curves](sermaye.png)
+
+![Drawdowns](dusus.png)
 
 ```
 Strateji                                Toplam  Yillik   Vol  Sharpe MaksDusus Piyasada Islem Kazanan
@@ -87,16 +91,18 @@ Stocks: THYAO, GARAN, HALKB, ASELS, AKBNK, KRDMD, PETKM, VAKBN, ISCTR, EKGYO, YK
 
 No data: KOZAL.IS, SODA.IS
 
+![Strategies vs holding the same stock](hisseler.png)
+
 ```
 BIST 100 al-tut yillik: +32.5%
 
 Strateji                                 Hisse  >Endeks  >Al-tut Med.yillik Med.Sharpe Med.dusus
 ------------------------------------------------------------------------------------------------
 al_tut                                      20       12        -     +34.2%       0.93      -51%
-hareketli_ortalama(kisa=20, uzun=50)        20        5        2     +22.1%       0.76      -43%
-hareketli_ortalama(kisa=50, uzun=200)       20        2        0     +19.5%       0.68      -57%
+hareketli_ortalama(kisa=20, uzun=50)        20        5        2     +22.3%       0.76      -43%
+hareketli_ortalama(kisa=50, uzun=200)       20        2        0     +19.5%       0.68      -56%
 rsi(periyot=14, alt=30, ust=70)             20        0        1     +12.1%       0.69      -40%
-momentum(pencere=126, esik=0.0)             20        3        1     +21.2%       0.72      -51%
+momentum(pencere=126, esik=0.0)             20        3        1     +22.1%       0.72      -51%
 ```
 
 `>Endeks`: number of stocks where the strategy's annual return beat BIST 100 buy-and-hold. `>Al-tut`: number where it beat simply holding that same stock.
