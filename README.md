@@ -17,7 +17,9 @@ where backtests usually go wrong.
 
 ![THYAO equity curves](rapor/sermaye.png)
 
-Charts and all numbers are regenerated from the code by GitHub Actions (see *Results*).
+Charts and all numbers are regenerated from the code by GitHub Actions (see *Results*). Numbers in this README
+are from the run of 7 December 2026; later runs can differ slightly because Yahoo revises adjusted prices
+when new dividends are paid. [`rapor/SONUCLAR.md`](rapor/SONUCLAR.md) always has the latest run.
 
 ## Usage
 
@@ -155,9 +157,9 @@ costs included. BIST 100 buy-and-hold: +32.5% a year, Sharpe 1.20, max drawdown 
 | Strategy | Beat BIST 100 | Beat holding the same stock | Median annual | Median Sharpe | Median max drawdown |
 |---|---|---|---|---|---|
 | Buy-and-hold | 12 / 20 | — | +34.2% | 0.93 | −51% |
-| Moving average 20/50 | 5 / 20 | **2 / 20** | +22.1% | 0.76 | −43% |
-| Moving average 50/200 | 2 / 20 | **0 / 20** | +19.5% | 0.68 | −57% |
-| Momentum (6 months) | 3 / 20 | **1 / 20** | +21.2% | 0.72 | −51% |
+| Moving average 20/50 | 5 / 20 | **2 / 20** | +22.3% | 0.76 | −43% |
+| Moving average 50/200 | 2 / 20 | **0 / 20** | +19.5% | 0.68 | −56% |
+| Momentum (6 months) | 3 / 20 | **1 / 20** | +22.1% | 0.72 | −51% |
 | RSI 14 (30/70) | 0 / 20 | **1 / 20** | +12.1% | 0.69 | −40% |
 
 - **The strategies beat simply holding the same stock in 4 of 80 cases.** No family did consistently better.

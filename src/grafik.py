@@ -72,20 +72,19 @@ def sermaye_grafigi(seriler, yol, baslik, alt):
 
 
 def dusus_grafigi(seriler, yol, baslik, alt):
-    """seriler: {ad: dusus serisi (0 ve negatif)}."""
-    fig, ax = plt.subplots(figsize=(9, 3.6), dpi=150)
+    """seriler: {ad: dusus serisi (0 ve negatif)}. En derin dusus aciklama kutusunda yazar;
+    cizgilerin uzerine etiket koymak, gercek veride etiketleri cizgilerle cakistiriyordu."""
+    fig, ax = plt.subplots(figsize=(9, 3.8), dpi=150)
     fig.patch.set_facecolor(ZEMIN)
     _eksen(ax)
     for (ad, s), renk in zip(seriler.items(), RENKLER):
-        ax.plot(s.index, s.values, color=renk, linewidth=1.6, label=ad)
-        dip = s.idxmin()
-        ax.annotate(f"{ad}: en derin {s.min():.0%}", xy=(dip, s.min()), xytext=(6, -2),
-                    textcoords="offset points", fontsize=8.5, color=METIN, va="top")
+        ax.plot(s.index, s.values, color=renk, linewidth=1.6, label=f"{ad} (en derin {s.min():.0%})")
     ax.axhline(0, color=IKINCIL, linewidth=0.8)
     ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:.0%}"))
-    ax.set_ylim(min(s.min() for s in seriler.values()) * 1.18, 0.03)
-    ax.legend(loc="lower left", frameon=False, fontsize=9, labelcolor=METIN, ncol=len(seriler))
-    fig.subplots_adjust(left=0.08, right=0.97, top=0.78, bottom=0.1)
+    ax.set_ylim(min(s.min() for s in seriler.values()) * 1.08, 0.03)
+    ax.legend(loc="lower left", bbox_to_anchor=(0, 1.0), frameon=False, fontsize=9, labelcolor=METIN,
+              ncol=len(seriler), borderaxespad=0.2)
+    fig.subplots_adjust(left=0.08, right=0.97, top=0.72, bottom=0.1)
     _baslik(fig, baslik, alt)
     fig.savefig(yol, facecolor=ZEMIN)
     plt.close(fig)
