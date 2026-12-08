@@ -96,3 +96,22 @@ def test_grafik_basliklari_veriden_gelir(tmp_path):
     baslik, farklar = basliklar[0]
     gecen = sum(sum(v > 0 for v in x) for x in farklar.values())
     assert f"denemenin {gecen} tanesinde" in baslik
+
+
+def test_rapor_walkforward_bolumleri():
+    def cok_uzun(sembol, bas, bit):
+        r = np.random.default_rng(len(sembol))
+        k = 100 * np.exp(np.cumsum(r.normal(0.0005, 0.02, 2250)))
+        df = pd.DataFrame({"acilis": k, "yuksek": k, "dusuk": k, "kapanis": k, "hacim": float(len(sembol))},
+                          index=pd.bdate_range("2017-01-02", periods=2250))
+        return df, []
+    metin = rapor(["THYAO.IS"], yukleyici=cok_uzun)
+    assert "### Walk-forward: re-choose" in metin and "2021" in metin
+    assert "### Walk-forward across stocks" in metin and ">Al-tut" in metin
+
+
+def test_rapor_walkforward_kisa_veride_atlanir():
+    def kisa(sembol, bas, bit):
+        df, u = sahte_yukle(sembol, bas, bit)
+        return df.iloc[:400], u   # 2020 basi - 2021 ortasi: hicbir test yilindan once 500 gun yok
+    assert "Skipped: not enough data before the test years" in rapor(["THYAO.IS"], yukleyici=kisa)

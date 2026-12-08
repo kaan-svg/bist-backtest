@@ -50,6 +50,64 @@ def tarama_bolumu(df, endeks, bolme=BOLME):
     return s + ["```", ""]
 
 
+TEST_YILLARI = list(range(2021, 2026))
+
+
+def _uygun_yillar(df, yillar=TEST_YILLARI, min_egitim=500):
+    """Oncesinde en az min_egitim islem gunu ve icinde en az 20 gun olan yillar."""
+    return [y for y in yillar if (df.index < f"{y}-01-01").sum() >= min_egitim
+            and ((df.index >= f"{y}-01-01") & (df.index <= f"{y}-12-31")).sum() >= 20]
+
+
+def walkforward_bolumu(df, endeks, ad):
+    """Tek hisse icin: her strateji ailesinde yil yil secim ve birlesik sonuc."""
+    from src.karsilastirma import hizala
+    from src.walkforward import metin, walk_forward
+    df, endeks = hizala(df, endeks)
+    yillar = _uygun_yillar(df)
+    if not yillar:
+        return ["### Walk-forward", "", "Skipped: not enough data before the test years.", ""]
+    s = [f"### Walk-forward: re-choose the parameters every year ({yillar[0]}-{yillar[-1]})", "",
+         "Each year the best parameters are chosen with all data before that year, then used for that "
+         "year only. This is what someone actually using the strategy could have done.", "", "```"]
+    for sinif, p in IZGARALAR.items():
+        s += [f"== {sinif.__name__} ==", metin(walk_forward(df, izgara(sinif, p), yillar, endeks=endeks), ad), ""]
+    return s + ["```", ""]
+
+
+def walkforward_evren(veriler, endeks):
+    """20 hisse icin: walk-forward kac hissede al-tut'u ve endeksi gecti (birlesik test yillari)."""
+    import statistics
+
+    from src.karsilastirma import hizala
+    from src.walkforward import walk_forward
+    satirlar = []
+    for sinif, p in IZGARALAR.items():
+        adaylar = izgara(sinif, p)
+        al_tut_gecti = endeks_gecti = n = 0
+        wf_yillik, at_yillik = [], []
+        for sembol, df in veriler.items():
+            d, e = hizala(df, endeks)
+            yillar = _uygun_yillar(d)
+            if not yillar:
+                continue
+            o = walk_forward(d, adaylar, yillar, endeks=e)["ozet"]
+            n += 1
+            al_tut_gecti += o["walk_forward"]["yillik"] > o["al_tut"]["yillik"]
+            endeks_gecti += o["walk_forward"]["yillik"] > o["endeks"]["yillik"]
+            wf_yillik.append(o["walk_forward"]["yillik"])
+            at_yillik.append(o["al_tut"]["yillik"])
+        if n:
+            satirlar.append(f"{sinif.__name__:<20}{n:>6}{al_tut_gecti:>10}{endeks_gecti:>10}"
+                            f"{statistics.median(wf_yillik):>+13.1%}{statistics.median(at_yillik):>+13.1%}")
+    if not satirlar:
+        return []
+    return ["### Walk-forward across stocks", "",
+            "Same yearly re-selection on every stock; results over the combined test years.", "", "```",
+            f"{'Aile':<20}{'Hisse':>6}{'>Al-tut':>10}{'>Endeks':>10}{'Med.WF yil.':>13}{'Med.al-tut':>13}",
+            "-" * 72] + satirlar + ["```", ""]
+
+
 def evren_bolumu(endeks, yukleyici, baslangic, bitis, n=20, grafik_klasoru=None):
     """Aday listesinden 2017 likiditesine gore secilen hisselerde tum stratejiler."""
     from src.evren import adaylari_oku, coklu_backtest, likidite_sec, toplu_metin, toplu_ozet
@@ -88,6 +146,7 @@ def evren_bolumu(endeks, yukleyici, baslangic, bitis, n=20, grafik_klasoru=None)
     s += ["```", toplu_metin(toplu_ozet(tablo), endeks_yillik), "```", "",
           "`>Endeks`: number of stocks where the strategy's annual return beat BIST 100 buy-and-hold. "
           "`>Al-tut`: number where it beat simply holding that same stock.", ""]
+    s += walkforward_evren({x: veriler[x] for x in secilen}, endeks)
     return s
 
 
@@ -138,6 +197,7 @@ def rapor(semboller=SEMBOLLER, baslangic=BASLANGIC, bitis=BITIS, faiz=None, yukl
         if uyarilar:
             s += ["Data notes:", ""] + [f"- {u}" for u in uyarilar] + [""]
         s += tarama_bolumu(df, endeks)
+        s += walkforward_bolumu(df, endeks, sembol.replace(".IS", ""))
     s += evren_bolumu(endeks, yukleyici, baslangic, bitis, grafik_klasoru=grafik_klasoru)
     notlar = endeks_uyari + olcek_uyari
     if notlar:

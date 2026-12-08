@@ -45,6 +45,7 @@ motor.py         signals -> trades at next day's open -> daily returns, costs, e
 olcutler.py      annual return, volatility, Sharpe, max drawdown, trade statistics
 karsilastirma.py comparison with BIST 100 buy-and-hold and a deposit rate
 tarama.py        parameter search, train/test split (overfitting check)
+walkforward.py   re-choose parameters every year with past data only, then apply for that year
 evren.py         many stocks: liquidity-based selection, results across stocks
 grafik.py        charts (equity curve, drawdown, strategies vs buy-and-hold)
 rapor.py         markdown report, run by GitHub Actions
@@ -180,7 +181,7 @@ costs included. BIST 100 buy-and-hold: +32.5% a year, Sharpe 1.20, max drawdown 
 - [x] RSI and momentum strategies
 - [x] Parameter search
 - [x] Overfitting check: train/test split
-- [ ] Walk-forward (rolling train/test windows)
+- [x] Walk-forward (yearly re-selection, 2021–2025)
 - [x] Multiple stocks (20 chosen by 2017 liquidity)
 - [ ] Portfolio (holding several stocks at once)
 - [x] Charts: equity curve, drawdown, results across stocks
