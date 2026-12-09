@@ -9,7 +9,7 @@ stock, the BIST 100 index and a deposit rate.
 The goal is not to find a strategy that "beats the market". It is to measure honestly, and to show
 where backtests usually go wrong.
 
-> ⚠️ **For research and learning only.** This is not investment advice and does not trade real money.
+> **For research and learning only.** This is not investment advice and does not trade real money.
 > Past performance does not predict future results, and backtests tend to overstate them
 > (see *Pitfalls found so far*).
 
